@@ -36,7 +36,9 @@
     "ingest:nasa:cell:refresh": "node --env-file-if-exists=.env scripts/refresh-nasa-grid-cell.js",
     "export:offline": "node --env-file-if-exists=.env scripts/export-offline.js",
     "check:offline": "node --env-file-if-exists=.env scripts/check-offline.js",
-    "check:rotation": "node --env-file-if-exists=.env scripts/check-rotation-ranking.js"
+    "check:rotation": "node --env-file-if-exists=.env scripts/check-rotation-ranking.js",
+    "summarize:chirps": "node scripts/summarize-chirps.js",
+    "probe:meteomatics": "node --env-file-if-exists=.env scripts/probe-meteomatics.js"
   },
   "engines": {
     "node": ">=22.18"

@@ -9,11 +9,13 @@
 //   Area:     the statistic (operationtype 5 = average) is taken over a GeoJSON polygon in EPSG:4326, so one value per day
 //             describes the AVERAGE over that polygon, not a point and not a farm.
 //
-// STATUS: written from the public ClimateSERV API documentation (https://climateserv.readthedocs.io/en/latest/api.html).
-// It has NOT been run against the live service. The documentation does not state authentication, rate limits, request size
-// limits, the date format of each result row, the rainfall unit or the missing-data value. So every parser here is strict:
-// anything that does not look as expected is REFUSED with an error that names what was wrong, instead of being guessed.
-// Run `npm run fetch:chirps -- --district=rajshahi --from=2020-01-01 --to=2020-01-31` first and read the output.
+// STATUS: written from the public ClimateSERV API documentation (https://climateserv.readthedocs.io/en/latest/api.html) and
+// RUN LIVE by the team (Rajshahi probe, then all 12 districts, 2001-2025: 9131 days each, 0 missing; values read as mm/day).
+// The documentation does not state authentication, rate limits, request size limits, the date format of each result row, the
+// rainfall unit or the missing-data value. So every parser here stays strict: anything that does not look as expected is
+// REFUSED with an error that names what was wrong, instead of being guessed.
+// To fetch again: `npm run fetch:chirps -- --district=rajshahi --from=2020-01-01 --to=2020-01-31 --out=/tmp/chirps-probe` first,
+// and read the output. After any real re-fetch, re-run `npm run compare:chirps` (tests/chirpsCommitted.test.js checks they match).
 
 export const CLIMATESERV_BASE = 'https://climateserv.servirglobal.net/chirps';
 export const CHIRPS = Object.freeze({
