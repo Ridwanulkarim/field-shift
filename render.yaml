@@ -24,3 +24,7 @@ services:
         sync: false
       - key: DIRECT_URL_PRODUCTION
         sync: false
+      - key: METEOMATICS_USERNAME
+        sync: false
+      - key: METEOMATICS_PASSWORD
+        sync: false

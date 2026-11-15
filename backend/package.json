@@ -38,7 +38,8 @@
     "check:offline": "node --env-file-if-exists=.env scripts/check-offline.js",
     "check:rotation": "node --env-file-if-exists=.env scripts/check-rotation-ranking.js",
     "summarize:chirps": "node scripts/summarize-chirps.js",
-    "probe:meteomatics": "node --env-file-if-exists=.env scripts/probe-meteomatics.js"
+    "probe:meteomatics": "node --env-file-if-exists=.env scripts/probe-meteomatics.js",
+    "fetch:outlook": "node --env-file-if-exists=.env scripts/fetch-meteomatics-outlook.js"
   },
   "engines": {
     "node": ">=22.18"

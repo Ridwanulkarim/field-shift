@@ -20,6 +20,9 @@ backend/src/generated/
 # Cached NASA data (large and re-creatable)
 backend/cache/
 
+# Saved Meteomatics forecasts go stale in 48 hours: re-create with `npm run fetch:outlook`, never commit
+backend/data/meteomatics/*.json
+
 # Local databases (added in Stage 2)
 *.sqlite
 *.db

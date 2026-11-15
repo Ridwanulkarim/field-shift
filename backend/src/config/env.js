@@ -70,6 +70,10 @@ export function loadConfig(env = process.env) {
     earthdataToken: env.EARTHDATA_TOKEN || '',
     imergConcurrency: parseBoundedInteger(env.IMERG_CONCURRENCY, 4, 'IMERG_CONCURRENCY', 1, 16),
     imergTimeoutMs: parseBoundedInteger(env.IMERG_TIMEOUT_MS, 60000, 'IMERG_TIMEOUT_MS', 1000, 300000),
+    // Meteomatics Weather API login for the 7-day rain forecast (server only; never logged, never sent to the browser). Empty = no live forecast.
+    meteomaticsUsername: env.METEOMATICS_USERNAME || '',
+    meteomaticsPassword: env.METEOMATICS_PASSWORD || '',
+    meteomaticsTimeoutMs: parseBoundedInteger(env.METEOMATICS_TIMEOUT_MS, 30000, 'METEOMATICS_TIMEOUT_MS', 1000, 120000),
     // Neon (or local PostgreSQL) connection string used by the running API. Empty = no database.
     databaseUrl,
     // OFFLINE=1: never open the database or the network; read the committed files in offlineDataDir (see docs/OFFLINE.md).

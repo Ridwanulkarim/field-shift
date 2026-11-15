@@ -10,12 +10,14 @@ import { createApiRouter } from './routes/api.js';
 import { createEvaluationService } from './services/evaluationService.js';
 import { createFieldService } from './services/fieldService.js';
 import { createFieldRouter } from './routes/fields.js';
+import { createOutlookRouter } from './routes/outlook.js';
+import { createOutlookService } from './services/outlookService.js';
 import { HttpError } from './utils/errors.js';
 import { createRateLimiter } from './utils/rateLimiter.js';
 
 // Builds the Express app WITHOUT starting a server, so tests can call it directly.
 // `repository` is optional: without it the data routes answer 503 instead of pretending.
-export function createApp(config, { repository, fieldService, crossCheck = null } = {}) {
+export function createApp(config, { repository, fieldService, crossCheck = null, outlookService } = {}) {
   const app = express();
   const service = repository ? createEvaluationService(repository, { crossCheck }) : null;
   // Fields need PostGIS: the offline file repository has no field methods, so the field routes answer 503 there.
@@ -73,6 +75,8 @@ export function createApp(config, { repository, fieldService, crossCheck = null 
   app.use('/api/health', createHealthRouter(repository));
   app.use('/api', createApiRouter(service));
   app.use('/api', createFieldRouter(fields, { offlineOnly }));
+  // Rain forecast (Meteomatics): separate from the advisory, needs no database, never changes a decision.
+  app.use('/api', createOutlookRouter(outlookService ?? createOutlookService({ config })));
 
   // Optional: serve the built frontend from this same server (handy for an offline demo).
   if (config.frontendDist && fs.existsSync(path.join(config.frontendDist, 'index.html'))) {

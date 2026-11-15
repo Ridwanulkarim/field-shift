@@ -25,6 +25,7 @@ axiosInstance.interceptors.response.use(undefined, async (error) => {
   const config = error.config;
   if (
     !config ||
+    config.noRetry || // optional requests (e.g. the rain forecast) must fail fast instead of waiting out a "server waking" retry
     (config.method ?? "get").toLowerCase() !== "get" ||
     error.code === "ERR_CANCELED"
   ) {

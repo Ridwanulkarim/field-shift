@@ -115,6 +115,21 @@ const translations = {
     crossYears: (within, med) => `Year by year the two sources' start dates are within 7 days in ${within}% of years (typical gap ${med} days), so treat any single year's date as approximate. The overall shift is what is compared.`,
     crossFirstDay: (p, c) => `Share of years starting on the first day examined: ${p}% (POWER), ${c}% (CHIRPS).`,
     crossNote: "CHIRPS is another satellite-and-station rainfall estimate, not ground truth. Agreement raises confidence; it does not guarantee the result.",
+    outlookTitle: "Rain forecast: next 7 days",
+    outlookLoading: "Loading the rain forecast…",
+    outlookUnavailable: "The rain forecast is not available right now. The planting-window advice above does not depend on it.",
+    outlookDry: (n) => `Little or no rain (under 1 mm in total) is forecast over the next ${n} days.`,
+    outlookTotal: (total, rainDays, n) => `About ${total} mm of rain is forecast over the next ${n} days, with 1 mm or more on ${rainDays} of them.`,
+    outlookWettest: (day, mm) => `Wettest day: ${day}, about ${mm} mm.`,
+    outlookRain: "Rain (mm)",
+    outlookTemp: "Air temperature (°C)",
+    outlookTempShort: "Temp (°C)",
+    outlookNoData: "no data",
+    outlookCached: (when) => `The live forecast could not be reached. This is a saved forecast from ${when} and may be out of date.`,
+    outlookSource: "Source: Meteomatics Weather API, retrieved",
+    outlookBdTime: "(Bangladesh time)",
+    outlookUncertain: "Daily rain amounts are uncertain, so use this as a guide only.",
+    outlookNote: "This is a commercial weather-model forecast (Meteomatics), not NASA data and not a measurement. It is for one point near the district centre, in Bangladesh time. It is separate from the planting-window decision above and does not change it.",
     limitsTitle: "Limits to keep in mind",
     provenanceTitle: "Where the data comes from",
     source: "Source",
@@ -220,6 +235,21 @@ const translations = {
     crossYears: (within, med) => `বছর ধরে ধরে দুই উৎসের শুরুর তারিখ ${within}% বছরে ৭ দিনের মধ্যে (সাধারণ ব্যবধান ${med} দিন), তাই কোনো একটি বছরের তারিখকে আনুমানিক ধরুন। এখানে মূলত সামগ্রিক পরিবর্তন তুলনা করা হয়েছে।`,
     crossFirstDay: (p, c) => `পরীক্ষিত প্রথম দিনেই শুরু হওয়া বছরের হার: ${p}% (POWER), ${c}% (CHIRPS)।`,
     crossNote: "CHIRPS-ও স্যাটেলাইট ও স্টেশন-ভিত্তিক বৃষ্টির অনুমান, প্রকৃত মাপ নয়। মিল থাকলে আস্থা বাড়ে; ফলাফলের নিশ্চয়তা মেলে না।",
+    outlookTitle: "বৃষ্টির পূর্বাভাস: আগামী ৭ দিন",
+    outlookLoading: "বৃষ্টির পূর্বাভাস লোড হচ্ছে…",
+    outlookUnavailable: "বৃষ্টির পূর্বাভাস এখন পাওয়া যাচ্ছে না। উপরের রোপণ-সময়ের পরামর্শ এর ওপর নির্ভর করে না।",
+    outlookDry: (n) => `আগামী ${n} দিনে বৃষ্টি প্রায় নেই বা খুব কম (মোট ১ মিমির নিচে) হওয়ার পূর্বাভাস আছে।`,
+    outlookTotal: (total, rainDays, n) => `আগামী ${n} দিনে প্রায় ${total} মিমি বৃষ্টির পূর্বাভাস আছে; এর মধ্যে ${rainDays} দিনে ১ মিমি বা তার বেশি।`,
+    outlookWettest: (day, mm) => `সবচেয়ে বেশি বৃষ্টির দিন: ${day}, প্রায় ${mm} মিমি।`,
+    outlookRain: "বৃষ্টি (মিমি)",
+    outlookTemp: "বাতাসের তাপমাত্রা (°সে)",
+    outlookTempShort: "তাপমাত্রা (°সে)",
+    outlookNoData: "তথ্য নেই",
+    outlookCached: (when) => `সরাসরি পূর্বাভাস পাওয়া যায়নি। এটি ${when} তারিখের সংরক্ষিত পূর্বাভাস এবং পুরোনো হতে পারে।`,
+    outlookSource: "উৎস: Meteomatics Weather API, সংগ্রহের সময়",
+    outlookBdTime: "(বাংলাদেশ সময়)",
+    outlookUncertain: "প্রতিদিনের বৃষ্টির পরিমাণ অনিশ্চিত, তাই এটি শুধু দিকনির্দেশনা হিসেবে ব্যবহার করুন।",
+    outlookNote: "এটি একটি বাণিজ্যিক আবহাওয়া-মডেলের পূর্বাভাস (Meteomatics), NASA-র তথ্য বা প্রকৃত মাপ নয়। এটি জেলা সদরের কাছাকাছি একটি বিন্দুর জন্য, বাংলাদেশ সময়ে। এটি উপরের রোপণ-সময়ের সিদ্ধান্ত থেকে আলাদা এবং সেটিকে বদলায় না।",
     limitsTitle: "যা মনে রাখতে হবে",
     provenanceTitle: "তথ্যের উৎস",
     source: "উৎস",
@@ -371,6 +401,9 @@ export default function AdvisoryPage() {
   const { state: navState } = useLocation();
   const months = useMemo(() => monthNames(locale), [locale]);
   const nf = (n) => Number(n).toLocaleString(locale);
+  // A moment in Bangladesh time (the forecast's days are Bangladesh days, so its timestamps should be too).
+  const bdTime = (iso) =>
+    new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Dhaka" }).format(new Date(iso));
 
   const [districts, setDistricts] = useState([]);
   const [crops, setCrops] = useState([]);
@@ -384,6 +417,10 @@ export default function AdvisoryPage() {
   const [optionsErr, setOptionsErr] = useState(null);
   const [advisoryLoading, setAdvisoryLoading] = useState(false);
   const [advisoryErr, setAdvisoryErr] = useState(null);
+  // The 7-day rain forecast is separate from the advisory: it loads on its own and its failure never hides the advice.
+  const [outlook, setOutlook] = useState(null);
+  const [outlookLoading, setOutlookLoading] = useState(false);
+  const [outlookFailed, setOutlookFailed] = useState(false);
   const [reloadTick, setReloadTick] = useState(0);
   const [copied, setCopied] = useState("");
   const optionsError = optionsErr ? friendlyError(optionsErr, lang, t.optionsError) : "";
@@ -464,6 +501,27 @@ export default function AdvisoryPage() {
     return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [district, crop, usualKey, reloadTick]);
+
+  useEffect(() => {
+    if (!district) return undefined;
+    const controller = new AbortController();
+    setOutlook(null);
+    setOutlookFailed(false);
+    setOutlookLoading(true);
+    api
+      .get(`/districts/${encodeURIComponent(district)}/outlook`, { signal: controller.signal, noRetry: true })
+      .then((res) => {
+        setOutlook(res.data);
+        setOutlookLoading(false);
+      })
+      .catch((error) => {
+        if (controller.signal.aborted || error?.code === "ERR_CANCELED") return;
+        setOutlookFailed(true);
+        setOutlookLoading(false);
+      });
+    return () => controller.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [district, reloadTick]);
 
   const copy = async (kind, text) => {
     if (!text) return;
@@ -796,6 +854,70 @@ export default function AdvisoryPage() {
                     )}
                   </ul>
                   <p className="mt-2 text-xs text-gray-600">{t.crossNote}</p>
+                </section>
+              )}
+
+              {/* 4c. Rain forecast for the next 7 days (Meteomatics). Crop-independent; never changes the decision. */}
+              {(outlook || outlookLoading || outlookFailed) && (
+                <section className="border-t border-gray-200 pt-4" aria-labelledby="outlook-title" aria-busy={outlookLoading}>
+                  <h3 id="outlook-title" className="font-semibold text-gray-900">{t.outlookTitle}</h3>
+                  {outlookLoading && (
+                    <p className="mt-2 flex items-center gap-2 text-sm text-gray-600">
+                      <LoaderCircle className="animate-spin" size={15} /> {t.outlookLoading}
+                    </p>
+                  )}
+                  {outlookFailed && !outlookLoading && (
+                    <p className="mt-2 rounded-lg bg-slate-50 p-3 text-sm text-gray-700">{t.outlookUnavailable}</p>
+                  )}
+                  {outlook && (() => {
+                    const sum = outlook.summary;
+                    const f1 = (n) => Number(n).toLocaleString(locale, { maximumFractionDigits: 1 });
+                    const maxMm = Math.max(1, ...outlook.days.map((d) => d.precipMm ?? 0));
+                    const cached = outlook.provenance.dataStatus === "cached";
+                    return (
+                      <>
+                        {cached && (
+                          <p className="mt-2 rounded-lg bg-amber-50 p-3 text-sm font-medium text-amber-900">
+                            {t.outlookCached(bdTime(outlook.provenance.retrievedAt))}
+                          </p>
+                        )}
+                        {sum.totalMm !== null && (
+                          <p className="mt-2 text-sm font-medium leading-6 text-gray-900">
+                            {sum.totalMm < 1 ? t.outlookDry(nf(sum.days)) : t.outlookTotal(f1(sum.totalMm), nf(sum.rainDays), nf(sum.days))}
+                            {sum.wettestDay && ` ${t.outlookWettest(fmtDate(`${sum.wettestDay.date}T00:00:00Z`, lang, { weekday: "short", day: "numeric", month: "short" }), f1(sum.wettestDay.precipMm))}`}
+                          </p>
+                        )}
+                        <div className="mt-3 grid grid-cols-[5rem_1fr_3.25rem_4.5rem] items-center gap-x-3 text-xs font-medium text-gray-600" aria-hidden="true">
+                          <span />
+                          <span className="col-span-2">{t.outlookRain}</span>
+                          <span className="text-right">{t.outlookTempShort}</span>
+                        </div>
+                        <ul className="mt-1 divide-y divide-gray-100 text-sm" aria-label={t.outlookTitle}>
+                          {outlook.days.map((d) => (
+                            <li key={d.date} className="grid grid-cols-[5rem_1fr_3.25rem_4.5rem] items-center gap-x-3 py-1.5">
+                              <span className="text-gray-700">{fmtDate(`${d.date}T00:00:00Z`, lang, { weekday: "short", day: "numeric", month: "short" })}</span>
+                              <span className="h-2.5 rounded bg-gray-100" aria-hidden="true">
+                                <span className="block h-2.5 rounded bg-sky-600" style={{ width: `${d.precipMm === null ? 0 : Math.max(d.precipMm > 0 ? 3 : 0, (d.precipMm / maxMm) * 100)}%` }} />
+                              </span>
+                              <span className="text-right tabular-nums text-gray-900">
+                                {d.precipMm === null ? <span className="text-gray-500">{t.outlookNoData}</span> : f1(d.precipMm)}
+                                <span className="sr-only"> {t.outlookRain}</span>
+                              </span>
+                              <span className="text-right tabular-nums text-gray-600">
+                                {d.tMinC === null ? "—" : `${nf(Math.round(d.tMinC))}–${nf(Math.round(d.tMaxC))}`}
+                                <span className="sr-only"> {t.outlookTemp}</span>
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                        <p className="mt-2 text-xs text-gray-600">{t.outlookUncertain}</p>
+                        <p className="mt-1 text-xs text-gray-600">{t.outlookNote}</p>
+                        <p className="mt-1 text-xs text-gray-500">
+                          {t.outlookSource} {bdTime(outlook.provenance.retrievedAt)} {t.outlookBdTime}.
+                        </p>
+                      </>
+                    );
+                  })()}
                 </section>
               )}
 
